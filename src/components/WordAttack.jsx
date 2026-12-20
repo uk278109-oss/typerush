@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import Certificate from './Certificate';
 
 const SKILL_DATA = {
   basic: {
@@ -34,7 +33,6 @@ const SKILL_DATA = {
   }
 };
 
-// Built-in Laser Sound Effect (No external mp3 required)
 function playLaserSound() {
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -53,6 +51,99 @@ function playLaserSound() {
   } catch (e) {}
 }
 
+function CertificateModal({ skillName, level, xp, onClose }) {
+  const [userName, setUserName] = useState('TypeRush Champion');
+  const certCanvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = certCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#0b0f19';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = '#00f0ff';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
+
+    ctx.strokeStyle = '#ff9d00';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(28, 28, canvas.width - 56, canvas.height - 56);
+
+    ctx.fillStyle = '#00f0ff';
+    ctx.font = 'bold 28px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('TYPERUSH SKILL ARENA', canvas.width / 2, 85);
+
+    ctx.fillStyle = '#ff9d00';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText('CERTIFICATE OF ACHIEVEMENT', canvas.width / 2, 125);
+
+    ctx.fillStyle = '#8f9bb3';
+    ctx.font = '15px sans-serif';
+    ctx.fillText('This is proudly awarded to', canvas.width / 2, 175);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 34px Georgia, serif';
+    ctx.fillText(userName || 'Your Name', canvas.width / 2, 225);
+
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(160, 242);
+    ctx.lineTo(canvas.width - 160, 242);
+    ctx.stroke();
+
+    const cleanSkill = skillName.replace(/[^\w\s&]/gi, '').trim();
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '16px sans-serif';
+    ctx.fillText(`For successfully mastering ${cleanSkill} (Level ${level} / 60)`, canvas.width / 2, 285);
+
+    ctx.fillStyle = '#00e676';
+    ctx.font = 'bold 18px monospace';
+    ctx.fillText(`Total Earned Score: ${xp} XP`, canvas.width / 2, 325);
+
+    const dateStr = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    ctx.fillStyle = '#8f9bb3';
+    ctx.font = '13px sans-serif';
+    ctx.fillText(`Issued on: ${dateStr}  •  Verified by TypeRush`, canvas.width / 2, 385);
+  }, [userName, skillName, level, xp]);
+
+  const downloadImage = () => {
+    const link = document.createElement('a');
+    link.download = `TypeRush-Certificate-Level-${level}.png`;
+    link.href = certCanvasRef.current.toDataURL('image/png');
+    link.click();
+  };
+
+  return (
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 999, padding: '16px' }}>
+      <div style={{ background: '#131b2e', padding: '20px', borderRadius: '12px', maxWidth: '680px', width: '100%', textAlign: 'center', border: '1px solid #00f0ff' }}>
+        <h3 style={{ color: '#00f0ff', marginBottom: '12px' }}>Apna Naam Likhein aur Certificate Download Karein</h3>
+        <input
+          type="text"
+          value={userName}
+          onChange={(e) => setUserName(e.target.value)}
+          placeholder="Apna Poora Naam Likhein..."
+          style={{ padding: '8px 14px', borderRadius: '6px', border: '1px solid #00f0ff', background: '#090d16', color: '#fff', width: '100%', maxWidth: '320px', marginBottom: '14px', textAlign: 'center' }}
+        />
+        <div style={{ overflowX: 'auto', marginBottom: '14px' }}>
+          <canvas ref={certCanvasRef} width={640} height={420} style={{ width: '100%', height: 'auto', borderRadius: '8px' }} />
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '12px' }}>
+          <button onClick={downloadImage} style={{ background: '#00e676', color: '#000', border: 'none', padding: '10px 22px', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>
+            Download PNG ⬇️
+          </button>
+          <button onClick={onClose} style={{ background: '#ff3d71', color: '#fff', border: 'none', padding: '10px 20px', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>
+            Band Karein ✖
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function WordAttack({ onAddXp }) {
   const [category, setCategory] = useState('basic');
   const [savedLevels, setSavedLevels] = useState(() => {
@@ -67,7 +158,7 @@ export default function WordAttack({ onAddXp }) {
   const [xp, setXp] = useState(() => Number(localStorage.getItem('typerush_xp')) || 0);
   const [lives, setLives] = useState(3);
   const [destroyed, setDestroyed] = useState(0);
-  const [status, setStatus] = useState('menu'); // menu | playing | levelup | gameover
+  const [status, setStatus] = useState('menu');
   const [typedText, setTypedText] = useState('');
   const [showCert, setShowCert] = useState(false);
 
@@ -91,138 +182,3 @@ export default function WordAttack({ onAddXp }) {
       return { bank: data.medium, speed: 0.7 + s * 0.03, interval: Math.max(1300, 2300 - s * 40), target: 9 + Math.floor(s / 2), tier: 'Medium (21-40)', color: '#ff9d00' };
     } else {
       const s = lvl - 40;
-      return { bank: data.hard, speed: 0.95 + s * 0.035, interval: Math.max(1100, 2000 - s * 35), target: 12 + Math.floor(s / 2), tier: 'Hard (41-60)', color: '#ff3d71' };
-    }
-  };
-
-  const cfg = getLevelConfig(level, category);
-
-  const switchTab = (newCat) => {
-    setCategory(newCat);
-    setLevel(savedLevels[newCat] || 1);
-    setStatus('menu');
-    setTypedText('');
-  };
-
-  const startRound = () => {
-    setLives(3);
-    setDestroyed(0);
-    setTypedText('');
-    gameState.current = {
-      words: [],
-      lasers: [],
-      particles: [],
-      spawnTimer: 0,
-      lastTime: performance.now(),
-      shipX: (canvasRef.current?.width || 600) / 2
-    };
-    setStatus('playing');
-    setTimeout(() => inputRef.current?.focus(), 50);
-  };
-
-  // Main Canvas Loop
-  useEffect(() => {
-    if (status !== 'playing') return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-
-    const resize = () => {
-      canvas.width = canvas.parentElement.clientWidth;
-      canvas.height = canvas.parentElement.clientHeight;
-      gameState.current.shipX = canvas.width / 2;
-    };
-    resize();
-    window.addEventListener('resize', resize);
-
-    const spawnWord = () => {
-      const word = cfg.bank[Math.floor(Math.random() * cfg.bank.length)];
-      ctx.font = 'bold 16px monospace';
-      const w = ctx.measureText(word).width;
-      const x = Math.random() * Math.max(40, canvas.width - w - 50) + 25;
-      gameState.current.words.push({ text: word, x, y: -20, speed: cfg.speed });
-    };
-
-    spawnWord();
-    let animId;
-
-    const loop = (now) => {
-      const dt = now - gameState.current.lastTime;
-      gameState.current.lastTime = now;
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // Spawn logic
-      gameState.current.spawnTimer += dt;
-      if (gameState.current.spawnTimer >= cfg.interval) {
-        spawnWord();
-        gameState.current.spawnTimer = 0;
-      }
-
-      // Draw Falling Words
-      const state = gameState.current;
-      for (let i = state.words.length - 1; i >= 0; i--) {
-        const w = state.words[i];
-        w.y += w.speed;
-
-        ctx.font = 'bold 16px monospace';
-        const width = ctx.measureText(w.text).width;
-
-        ctx.fillStyle = 'rgba(19, 27, 46, 0.92)';
-        ctx.strokeStyle = '#00f0ff';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.roundRect(w.x - 10, w.y - 18, width + 20, 26, 6);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(w.text, w.x, w.y);
-
-        // Check bottom hit
-        if (w.y >= canvas.height - 32) {
-          state.words.splice(i, 1);
-          setLives((prev) => {
-            if (prev - 1 <= 0) {
-              setStatus('gameover');
-              return 0;
-            }
-            return prev - 1;
-          });
-        }
-      }
-
-      // Draw Lasers
-      for (let i = state.lasers.length - 1; i >= 0; i--) {
-        const l = state.lasers[i];
-        ctx.strokeStyle = `rgba(0, 240, 255, ${l.alpha})`;
-        ctx.shadowColor = '#00f0ff';
-        ctx.shadowBlur = 10;
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(l.x1, l.y1);
-        ctx.lineTo(l.x2, l.y2);
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-        l.alpha -= 0.08;
-        if (l.alpha <= 0) state.lasers.splice(i, 1);
-      }
-
-      // Draw Explosion Particles
-      for (let i = state.particles.length - 1; i >= 0; i--) {
-        const p = state.particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.alpha -= 0.04;
-        ctx.fillStyle = `rgba(255, 157, 0, ${Math.max(0, p.alpha)})`;
-        ctx.fillRect(p.x, p.y, 4, 4);
-        if (p.alpha <= 0) state.particles.splice(i, 1);
-      }
-
-      // Draw Spaceship / Turret at Bottom
-      const sx = state.shipX;
-      const sy = canvas.height - 16;
-      ctx.fillStyle = '#00f0ff';
-      ctx.beginPath();
-      ctx.moveTo(sx, sy - 22);
-      ctx.lineTo(sx - 18, sy + 8);

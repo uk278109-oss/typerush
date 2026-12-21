@@ -1,4 +1,4 @@
--- TypeRush initial database blueprint.
+-- RISEUP initial database blueprint.
 -- Apply only after creating a dedicated Supabase project.
 
 create table if not exists public.profiles (

@@ -1,4 +1,4 @@
--- TypeRush secure membership foundation. Apply in the dedicated Supabase project.
+-- RISEUP secure membership foundation. Apply in the dedicated Supabase project.
 -- Client users can read only their own entitlement. Only this verified trial RPC
 -- can grant a trial; paid entitlements must be granted by a trusted server after
 -- validating the payment provider's signed webhook.

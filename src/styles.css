@@ -111,25 +111,22 @@ button { cursor: pointer; }
 .drive-car-choice.selected,.drive-car-choice:hover { border-color:#555c63;background:#23272c;color:white; }
 .drive-car-choice small { font-size:8px; }
 .drive-car-thumb { width:60px;height:34px;background-image:url("/assets/riseup-racing-sprites.jpeg");background-size:230px 129.375px;background-position:calc(-1 * var(--thumb-x)) calc(-1 * var(--thumb-y));background-repeat:no-repeat; }
-.drive-scene { --road-speed:4s;position:relative;height:400px;overflow:hidden;border:1px solid #333940;border-radius:15px;background:linear-gradient(#171b1f 0 26%,#242a27 26% 48%,#15191b 48%);box-shadow:0 18px 42px #0005,inset 0 1px #ffffff0a; }
+.drive-scene { --road-speed:4s;position:relative;height:400px;overflow:hidden;border:1px solid #333940;border-radius:15px;background:#37463a url("/assets/riseup-mountain-road.svg") center / cover no-repeat;box-shadow:0 18px 42px #0005,inset 0 1px #ffffff0a; }
 .drive-scene-hud { position:absolute;z-index:5;top:12px;left:13px;right:13px;display:flex;align-items:center;gap:8px; }
 .drive-scene-hud > div { min-height:38px;border:1px solid #454b50;border-radius:8px;background:#111417eF;padding:0 11px;display:flex;align-items:center;gap:8px;color:#c5cacf; }
 .drive-scene-hud strong { font-size:12px;white-space:nowrap; }.drive-scene-hud small { color:#858d94;font-size:8px;font-weight:500; }.drive-scene-hud .drive-time { margin-left:auto;color:#aab0b5;font:10px ui-monospace,monospace; }
-.drive-horizon { position:absolute;top:27%;left:0;right:0;height:20%;background:linear-gradient(180deg,#313a35,#69705f 48%,#323a31);overflow:hidden; }
-.drive-horizon:before,.drive-horizon:after { content:"";position:absolute;bottom:0;width:38%;height:75%;background:linear-gradient(145deg,transparent 15%,#202720 16% 38%,transparent 39%),linear-gradient(35deg,transparent 27%,#272e27 28% 62%,transparent 63%);opacity:.85; }
-.drive-horizon:before { left:0; }.drive-horizon:after { right:0;transform:scaleX(-1); }
-.drive-road { position:absolute;top:41%;bottom:22px;left:12%;right:12%;overflow:hidden;background:repeating-linear-gradient(0deg,#090b0c 0 34px,#0b0d0e 34px 68px);clip-path:polygon(35% 0,65% 0,100% 100%,0 100%); }
-.drive-road:before,.drive-road:after { content:"";position:absolute;top:0;bottom:0;width:3px;background:#e6e1ca;opacity:.72; }
-.drive-road:before { left:35%; }.drive-road:after { right:35%; }
+.drive-road { position:absolute;z-index:2;top:42%;bottom:22px;left:10%;right:10%;overflow:hidden;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 5px),linear-gradient(90deg,#71746c 0 8%,#373a39 8% 9%,#444746 9% 91%,#363938 91% 92%,#74746c 92% 100%);clip-path:polygon(36% 0,64% 0,100% 100%,0 100%); }
+.drive-road:before,.drive-road:after { content:"";position:absolute;top:0;bottom:0;width:2px;background:#d9d4c3;opacity:.8; }
+.drive-road:before { left:36%; }.drive-road:after { right:36%; }
 .drive-road-edge { position:absolute;z-index:1;top:0;bottom:0;width:8px;background:repeating-linear-gradient(180deg,#ded8c4 0 14px,#c34335 14px 28px);opacity:.82; }
 .drive-road-edge.left { left:8%; }.drive-road-edge.right { right:8%; }
-.drive-lane-marker { position:absolute;z-index:1;top:-110%;bottom:-110%;width:4px;background:repeating-linear-gradient(180deg,rgba(236,238,232,.88) 0 22px,transparent 22px 54px);opacity:.75; }
+.drive-lane-marker { position:absolute;z-index:1;top:-110%;bottom:-110%;width:3px;background:repeating-linear-gradient(180deg,rgba(236,238,232,.9) 0 22px,transparent 22px 54px);opacity:.78; }
 .marker-one { left:43%; }.marker-two { right:43%; }
 .is-running .drive-lane-marker { animation:drive-road-scroll var(--road-speed) linear infinite; }
 @keyframes drive-road-scroll { to { background-position-y:54px; } }
 .drive-track-progress { position:absolute;z-index:2;left:10%;right:10%;top:8px;height:3px;background:#ffffff28; }.drive-track-progress i { display:block;height:100%;background:#e7e9eb;transition:width .15s linear; }
-.drive-player-car { position:absolute;z-index:3;bottom:4%;width:min(210px,68%);height:100px;transform:translateX(-50%);transition:left .08s linear; }
-.drive-car-sprite { display:block;width:100%;height:100%;background-image:url("/assets/riseup-racing-sprites.jpeg");background-size:800px 450px;background-position:calc(-1 * var(--sprite-x)) calc(-1 * var(--sprite-y));background-repeat:no-repeat; }
+.drive-player-car { position:absolute;z-index:3;bottom:4%;width:min(210px,68%);height:100px;transform:translateX(-50%) rotate(var(--car-tilt));transition:left .08s linear,transform .12s ease-out; }
+.drive-car-sprite { display:block;width:100%;height:100%;background-image:url("/assets/riseup-racing-sprites.jpeg");background-size:800px 450px;background-position:calc(-1 * var(--sprite-x)) calc(-1 * var(--sprite-y));background-repeat:no-repeat;mix-blend-mode:screen; }
 .drive-player-car img { width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 6px #0009); }
 .drive-start-prompt { position:absolute;z-index:4;top:10%;left:50%;min-width:240px;transform:translateX(-50%);border:1px solid #555c62;border-radius:12px;background:#111417ec;padding:14px 17px;text-align:center;box-shadow:0 12px 30px #0008; }
 .drive-start-prompt b,.drive-start-prompt span { display:block; }.drive-start-prompt b { font-size:15px; }.drive-start-prompt span { margin-top:5px;color:#a0a7ad;font-size:9px; }

@@ -200,12 +200,11 @@ export default function RaceGarage() {
 
     <div className={`drive-scene ${running ? "is-running" : ""}`} style={{ "--road-speed": `${Math.max(0.25, 4 - speed / 55)}s` }}>
       <div className="drive-scene-hud"><div><Gauge size={17}/><strong>{Math.round(speed)} <small>km/h</small></strong></div><div><Flag size={16}/><strong>{Math.max(0, FINISH_METERS - Math.round(distance))} <small>m left</small></strong></div><div className="drive-time">{(elapsed / 1000).toFixed(1)}s</div></div>
-      <div className="drive-horizon"><span/><span/></div>
       <div className="drive-road">
         <div className="drive-road-edge left"/><div className="drive-road-edge right"/>
         <div className="drive-lane-marker marker-one"/><div className="drive-lane-marker marker-two"/>
         <div className="drive-track-progress"><i style={{ width: `${progress}%` }}/></div>
-        <div className="drive-player-car" style={{ left: `calc(50% + ${lanePosition}px)` }}>
+        <div className="drive-player-car" style={{ left: `calc(50% + ${lanePosition}px)`, "--car-tilt": `${steering * 2}deg` }}>
           {customCar ? <img src={customCar} alt="Your custom race car"/> : <span className="drive-car-sprite" style={spriteStyle} aria-label={`${selectedCar.name} race car`}/>}
         </div>
         {!running && !finished && <div className="drive-start-prompt"><b>Ready to race?</b><span>Hold accelerate and steer to drive</span><button onClick={startRace}>Start engine <ArrowUp size={15}/></button></div>}

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 650" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#7895a0"/>
+      <stop offset=".62" stop-color="#c1bba4"/>
+      <stop offset="1" stop-color="#8a9275"/>
+    </linearGradient>
+    <radialGradient id="sunlight">
+      <stop stop-color="#f2d9a1" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#f2d9a1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="farRock" x2=".2" y2="1">
+      <stop stop-color="#747e79"/>
+      <stop offset="1" stop-color="#58685e"/>
+    </linearGradient>
+    <linearGradient id="middleRock" x2=".2" y2="1">
+      <stop stop-color="#536452"/>
+      <stop offset="1" stop-color="#344b3b"/>
+    </linearGradient>
+    <linearGradient id="nearSlope" x2="0" y2="1">
+      <stop stop-color="#3d583d"/>
+      <stop offset="1" stop-color="#23392c"/>
+    </linearGradient>
+    <g id="pine" fill="#263c30">
+      <path d="M0 0 18 28H11L30 55H21L43 86H7v32h-14V86h-36l22-31h-9l19-27h-7z"/>
+      <path d="M-5 105h10v45H-5z" fill="#514738"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v650H0z"/>
+  <ellipse cx="1240" cy="170" rx="340" ry="240" fill="url(#sunlight)"/>
+  <path fill="#d8d1b9" opacity=".22" d="M0 300c150-40 230-18 370-38 170-25 260 27 420 0 195-33 292 21 425-4 160-30 260 10 385-18v165H0z"/>
+  <path fill="url(#farRock)" d="M0 362c95-18 125-90 214-94 75-3 91 56 160 44 82-14 123-128 210-130 84-2 117 115 205 119 89 4 136-104 230-95 80 8 103 83 178 80 74-3 132-77 205-62 76 16 111 97 198 88v209H0z"/>
+  <path fill="#899088" opacity=".32" d="M180 268c66-26 99-2 145 33 51-6 69-84 123-106 49-20 80 9 111 54-80-48-111 67-190 85-74 17-92-54-189-66zM855 278c57-33 101-83 158-70 40 9 63 45 93 76-83-37-117 51-188 53-39 1-51-23-63-59z"/>
+  <path fill="url(#middleRock)" d="M0 401c122-35 178-95 261-92 83 4 105 85 191 82 104-3 157-133 268-126 93 6 133 102 222 103 96 1 152-93 244-94 87-1 135 88 215 85 80-3 119-63 199-54v202H0z"/>
+  <path fill="#71806a" opacity=".34" d="M0 420c82-23 120-58 191-54 66 3 97 46 154 44-86 25-113 70-208 77-51 4-91-12-137-6zm1048-40c88-62 140-73 205-48 53 20 83 61 141 61-88 42-147 47-225 30-45-10-79-27-121-43z"/>
+  <path fill="url(#nearSlope)" d="M0 442c122-22 187-54 279-48 101 7 125 64 231 63 98-1 173-61 274-57 96 4 130 61 238 58 110-3 166-72 263-65 115 9 166 57 315 47v210H0z"/>
+  <g opacity=".95">
+    <use href="#pine" transform="translate(46 386) scale(.66)"/>
+    <use href="#pine" transform="translate(122 363) scale(.83)"/>
+    <use href="#pine" transform="translate(214 398) scale(.58)"/>
+    <use href="#pine" transform="translate(315 372) scale(.71)"/>
+    <use href="#pine" transform="translate(421 402) scale(.54)"/>
+    <use href="#pine" transform="translate(1110 399) scale(.57)"/>
+    <use href="#pine" transform="translate(1210 369) scale(.75)"/>
+    <use href="#pine" transform="translate(1322 390) scale(.63)"/>
+    <use href="#pine" transform="translate(1426 356) scale(.86)"/>
+    <use href="#pine" transform="translate(1535 389) scale(.68)"/>
+  </g>
+  <path fill="#b9ae8e" opacity=".32" d="M0 553c260-39 411-26 619-8 197 17 355 16 543-12 160-24 292-22 438-3v120H0z"/>
+</svg>

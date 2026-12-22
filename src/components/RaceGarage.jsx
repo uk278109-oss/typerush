@@ -1,7 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Flag, Gauge, RotateCcw, Volume2 } from "lucide-react";
+import { ArrowUp, Flag, Gauge, RotateCcw, Volume2 } from "lucide-react";
 
 const FINISH_METERS = 900;
+const COMMANDS = [
+  { word: "accelerate", action: "accelerate" },
+  { word: "left", action: "left" },
+  { word: "accelerate", action: "accelerate" },
+  { word: "right", action: "right" },
+  { word: "boost", action: "boost" },
+  { word: "brake", action: "brake" },
+  { word: "straight", action: "straight" },
+  { word: "nitro", action: "nitro" },
+];
 const CARS = [
   { id: "red", name: "Redline", x: 0, y: 0 },
   { id: "blue", name: "Apex", x: 210, y: 0 },
@@ -39,6 +49,11 @@ export default function RaceGarage() {
   const [elapsed, setElapsed] = useState(0);
   const [lanePosition, setLanePosition] = useState(0);
   const [steering, setSteering] = useState(0);
+  const [commandIndex, setCommandIndex] = useState(0);
+  const [commandTyped, setCommandTyped] = useState("");
+  const [typedCharacters, setTypedCharacters] = useState(0);
+  const [mistakes, setMistakes] = useState(0);
+  const [completedCommands, setCompletedCommands] = useState(0);
   const [error, setError] = useState("");
 
   const inputRef = useRef({ accelerator: false, brake: false, steering: 0 });
@@ -49,7 +64,9 @@ export default function RaceGarage() {
   const soundRef = useRef(sounds);
   const soundOnRef = useRef(soundOn);
   const engineRef = useRef(null);
+  const controlTimeoutRef = useRef(null);
   const wheelRef = useRef(null);
+  const currentCommand = COMMANDS[commandIndex % COMMANDS.length];
 
   const playSound = useCallback(key => {
     if (!soundOnRef.current || !soundRef.current[key]) return;
@@ -67,37 +84,18 @@ export default function RaceGarage() {
   }, []);
 
   const releaseControls = useCallback(() => {
+    window.clearTimeout(controlTimeoutRef.current);
     inputRef.current.accelerator = false;
     inputRef.current.brake = false;
     steer(0);
   }, [steer]);
 
   useEffect(() => {
-    function onKeyDown(event) {
-      if (event.target instanceof HTMLElement && ["INPUT", "TEXTAREA", "SELECT"].includes(event.target.tagName)) return;
-      const key = event.key.toLowerCase();
-      if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) event.preventDefault();
-      if (key === "arrowup" || key === "w") inputRef.current.accelerator = true;
-      if (key === "arrowdown" || key === "s" || key === " ") inputRef.current.brake = true;
-      if (key === "arrowleft" || key === "a") steer(-1);
-      if (key === "arrowright" || key === "d") steer(1);
-    }
-    function onKeyUp(event) {
-      const key = event.key.toLowerCase();
-      if (key === "arrowup" || key === "w") inputRef.current.accelerator = false;
-      if (key === "arrowdown" || key === "s" || key === " ") inputRef.current.brake = false;
-      if ((key === "arrowleft" || key === "a") && inputRef.current.steering < 0) steer(0);
-      if ((key === "arrowright" || key === "d") && inputRef.current.steering > 0) steer(0);
-    }
-    window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("keyup", onKeyUp);
     window.addEventListener("blur", releaseControls);
     return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", releaseControls);
     };
-  }, [releaseControls, steer]);
+  }, [releaseControls]);
 
   useEffect(() => {
     if (!running) return undefined;
@@ -121,6 +119,7 @@ export default function RaceGarage() {
       if (nextDistance >= FINISH_METERS) {
         setRunning(false);
         setFinished(true);
+        window.clearTimeout(controlTimeoutRef.current);
         inputRef.current.accelerator = false;
         inputRef.current.brake = false;
         steer(0);
@@ -153,7 +152,65 @@ export default function RaceGarage() {
     if (wheelRef.current) wheelRef.current.style.transform = `rotate(${steering * 38}deg)`;
   }, [steering]);
 
+  function applyCommand(action) {
+    window.clearTimeout(controlTimeoutRef.current);
+    inputRef.current.accelerator = false;
+    inputRef.current.brake = false;
+    steer(0);
+
+    let activeControl = "";
+    let duration = 0;
+    if (action === "accelerate") {
+      inputRef.current.accelerator = true;
+      activeControl = "accelerator";
+      duration = 1100;
+    } else if (action === "boost" || action === "nitro") {
+      const boost = action === "nitro" ? 48 : 28;
+      speedRef.current = clamp(speedRef.current + boost, 0, 180);
+      setSpeed(speedRef.current);
+      inputRef.current.accelerator = true;
+      activeControl = "accelerator";
+      duration = 1000;
+    } else if (action === "brake") {
+      inputRef.current.brake = true;
+      activeControl = "brake";
+      duration = 850;
+    } else if (action === "left" || action === "right") {
+      steer(action === "left" ? -1 : 1);
+      activeControl = "steering";
+      duration = 650;
+    }
+
+    if (activeControl) {
+      controlTimeoutRef.current = window.setTimeout(() => {
+        inputRef.current[activeControl] = activeControl === "steering" ? 0 : false;
+        if (activeControl === "steering") steer(0);
+      }, duration);
+    }
+  }
+
+  function handleCommandChange(event) {
+    const value = event.target.value.toLowerCase().replace(/[^a-z]/g, "").slice(0, currentCommand.word.length);
+    if (value.length > commandTyped.length) {
+      let newMistakes = 0;
+      for (let index = commandTyped.length; index < value.length; index += 1) {
+        if (value[index] !== currentCommand.word[index]) newMistakes += 1;
+      }
+      if (newMistakes) setMistakes(previous => previous + newMistakes);
+    }
+    setCommandTyped(value);
+    if (value === currentCommand.word) {
+      setTypedCharacters(previous => previous + currentCommand.word.length);
+      setCompletedCommands(previous => previous + 1);
+      setCommandTyped("");
+      setCommandIndex(previous => previous + 1);
+      applyCommand(currentCommand.action);
+      playSound("acceleration");
+    }
+  }
+
   function startRace() {
+    releaseControls();
     speedRef.current = 0;
     distanceRef.current = 0;
     startTimeRef.current = performance.now();
@@ -162,9 +219,13 @@ export default function RaceGarage() {
     setDistance(0);
     setElapsed(0);
     setLanePosition(0);
+    setCommandIndex(0);
+    setCommandTyped("");
+    setTypedCharacters(0);
+    setMistakes(0);
+    setCompletedCommands(0);
     setFinished(false);
     setRunning(true);
-    releaseControls();
     playSound("start");
   }
 
@@ -182,6 +243,8 @@ export default function RaceGarage() {
   }
 
   const progress = Math.min(100, distance / FINISH_METERS * 100);
+  const wpm = elapsed > 0 ? Math.round(typedCharacters / 5 / (elapsed / 60000)) : 0;
+  const accuracy = typedCharacters + mistakes > 0 ? Math.round(typedCharacters / (typedCharacters + mistakes) * 100) : 100;
   const spriteStyle = { "--sprite-x": `${selectedCar.x}px`, "--sprite-y": `${selectedCar.y}px` };
 
   return <section className="drive-game">
@@ -207,29 +270,24 @@ export default function RaceGarage() {
         <div className="drive-player-car" style={{ left: `calc(50% + ${lanePosition}px)`, "--car-tilt": `${steering * 2}deg` }}>
           {customCar ? <img src={customCar} alt="Your custom race car"/> : <span className="drive-car-sprite" style={spriteStyle} aria-label={`${selectedCar.name} race car`}/>}
         </div>
-        {!running && !finished && <div className="drive-start-prompt"><b>Ready to race?</b><span>Hold accelerate and steer to drive</span><button onClick={startRace}>Start engine <ArrowUp size={15}/></button></div>}
-        {finished && <div className="drive-start-prompt race-finished"><b>Finish line crossed!</b><span>You completed the 900 m race in {(elapsed / 1000).toFixed(1)} seconds.</span><button onClick={startRace}><RotateCcw size={15}/> Race again</button></div>}
+        {!running && !finished && <div className="drive-start-prompt"><b>Ready to race?</b><span>Type driving commands to control your car</span><button onClick={startRace}>Start engine <ArrowUp size={15}/></button></div>}
+        {running && <div className="drive-command-panel">
+          <span className="drive-command-label">TYPE THIS COMMAND TO DRIVE</span>
+          <div className="drive-command-word" aria-live="polite">{currentCommand.word.split("").map((character, index) => <span className={index < commandTyped.length ? (commandTyped[index] === character ? "typed-correct" : "typed-wrong") : ""} key={`${commandIndex}-${index}`}>{character}</span>)}</div>
+          <input autoFocus value={commandTyped} onChange={handleCommandChange} aria-label="Type the driving command" autoComplete="off" autoCapitalize="off" spellCheck="false" placeholder="Type the word above"/>
+          <small>{completedCommands} commands · {mistakes} typing errors</small>
+        </div>}
+        {finished && <div className="drive-start-prompt race-finished"><b>Finish line crossed!</b><span>{wpm} WPM · {accuracy}% accuracy · {(elapsed / 1000).toFixed(1)} seconds</span><button onClick={startRace}><RotateCcw size={15}/> Race again</button></div>}
       </div>
-      <div className="drive-scene-footer"><span>▲ UP / W · ACCELERATE</span><span>◀ A / D ▶ · STEER</span><span>▼ DOWN / S · BRAKE</span></div>
+      <div className="drive-scene-footer"><span>TYPE WORDS TO DRIVE</span><span>LEFT / RIGHT · STEER</span><span>BOOST / BRAKE · SPEED</span></div>
     </div>
 
-    <div className="drive-controls">
-      <div className="drive-steering-controls">
-        <span className="drive-control-label">STEERING</span>
-        <div className="drive-steering-row">
-          <button className="drive-steer-button" aria-label="Steer left" onPointerDown={event => { event.currentTarget.setPointerCapture(event.pointerId); steer(-1); }} onPointerUp={() => steer(0)} onPointerCancel={() => steer(0)} onLostPointerCapture={() => steer(0)}><ArrowLeft size={22}/></button>
-          <div className="drive-wheel" ref={wheelRef} role="img" aria-label="Steering wheel turns with steering input"/>
-          <button className="drive-steer-button" aria-label="Steer right" onPointerDown={event => { event.currentTarget.setPointerCapture(event.pointerId); steer(1); }} onPointerUp={() => steer(0)} onPointerCancel={() => steer(0)} onLostPointerCapture={() => steer(0)}><ArrowRight size={22}/></button>
-        </div>
-      </div>
-      <div className="drive-pedal-controls">
-        <span className="drive-control-label">PEDALS</span>
-        <div>
-          <button className="drive-pedal brake" onPointerDown={event => { event.currentTarget.setPointerCapture(event.pointerId); inputRef.current.brake = true; }} onPointerUp={() => { inputRef.current.brake = false; }} onPointerCancel={() => { inputRef.current.brake = false; }} onLostPointerCapture={() => { inputRef.current.brake = false; }}><ArrowDown size={18}/><span>Brake</span><small>S / ↓</small></button>
-          <button className="drive-pedal accelerate" onPointerDown={event => { event.currentTarget.setPointerCapture(event.pointerId); inputRef.current.accelerator = true; playSound("acceleration"); }} onPointerUp={() => { inputRef.current.accelerator = false; }} onPointerCancel={() => { inputRef.current.accelerator = false; }} onLostPointerCapture={() => { inputRef.current.accelerator = false; }}><ArrowUp size={18}/><span>Accelerate</span><small>W / ↑</small></button>
-        </div>
-      </div>
-      <div className="drive-reset-control"><span className="drive-control-label">RACE</span><button onClick={startRace} aria-label="Restart race"><RotateCcw size={18}/><span>Restart</span></button></div>
+    <div className="drive-command-stats">
+      <div className="drive-wheel-panel"><span>STEERING</span><div className="drive-wheel" ref={wheelRef} role="img" aria-label="Steering wheel turns when typing left or right"/><small>Type “left” or “right” to steer</small></div>
+      <div className="drive-stat"><span>WPM</span><strong>{wpm}</strong></div>
+      <div className="drive-stat"><span>ACCURACY</span><strong>{accuracy}%</strong></div>
+      <div className="drive-stat"><span>COMMANDS</span><strong>{completedCommands}</strong></div>
+      <button className="drive-restart" onClick={startRace} aria-label="Restart race"><RotateCcw size={17}/><span>Restart race</span></button>
     </div>
 
     <div className="drive-garage">

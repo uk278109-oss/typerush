@@ -112,11 +112,38 @@ export default function App() {
 function Dashboard({onStart,onChoose}) {
   return <>
     <section className="tr-hero">
-      <div className="tr-hero-copy"><div className="tr-kicker"><i/> LEARN · PLAY · IMPROVE</div><h1>Type fast.<br/><em>Dream big!</em></h1><p>Get faster at typing, master useful computer skills<br className="desktop-break"/> and build confidence for your future.</p><button className="tr-start" onClick={onStart}>Start Typing <ArrowRight size={19}/></button><div className="tr-hero-note"><Shield size={15}/> Your learning journey starts here</div></div>
-      <div className="tr-character"><img src="/assets/typerush-teen-typing.png" alt="Teenage learner in a yellow shirt practising on a keyboard"/><span className="tr-character-tag">YOU'VE GOT THIS!</span></div>
-      <div className="tr-hero-glow"/>
+      <div className="tr-hero-copy">
+        <div className="tr-kicker"><i/> LEARN · PLAY · IMPROVE</div>
+        <h1>Type fast.<br/><em>Dream big.</em></h1>
+        <p>Build real typing speed, sharpen your digital skills and take the next step with confidence.</p>
+        <button className="tr-start" onClick={onStart}>Start Typing <ArrowRight size={19}/></button>
+        <div className="tr-hero-note"><Shield size={15}/> Your progress is saved automatically</div>
+      </div>
+      <div className="tr-hero-visual" aria-label="A professional learner using a keyboard">
+        <div className="tr-orbit orbit-one"/>
+        <div className="tr-orbit orbit-two"/>
+        <div className="tr-desk">
+          <div className="tr-monitor"><div className="tr-monitor-screen"><span>RISEUP</span><b>Practice</b><i/></div><div className="tr-monitor-neck"/><div className="tr-monitor-base"/></div>
+          <div className="tr-learner">
+            <div className="tr-head"><div className="tr-hair"/><div className="tr-face"/></div>
+            <div className="tr-shirt"/><div className="tr-arm arm-left"/><div className="tr-arm arm-right"/>
+          </div>
+          <div className="tr-keyboard">{["Q","W","E","R","T","Y","U","I","O","P","A","S","D","F","G","H","J","K","L","Z","X","C","V","B","N","M"].map(key => <span key={key}>{key}</span>)}</div>
+        </div>
+        <div className="tr-speed-chip"><span>GOAL</span><strong>60 <small>WPM</small></strong></div>
+        <div className="tr-streak-chip"><Zap size={15}/><span><b>Daily goal</b><small>keep your rhythm</small></span></div>
+      </div>
     </section>
-    <section className="tr-feature-cards"><button className="tr-feature" onClick={() => onChoose("Online Race")}><span className="tr-feature-icon cyan"><Users size={22}/></span><span><b>Race with Friends</b><small>Challenge other typists</small></span><ChevronRight size={17}/></button><button className="tr-feature" onClick={() => onChoose("Membership")}><span className="tr-feature-icon gold"><Trophy size={22}/></span><span><b>Earn Rewards</b><small>Grow through achievements</small></span><ChevronRight size={17}/></button><button className="tr-feature" onClick={() => onChoose("My Profile")}><span className="tr-feature-icon violet"><TrendingUp size={22}/></span><span><b>Track Progress</b><small>See your personal growth</small></span><ChevronRight size={17}/></button></section>
+    <section className="tr-feature-cards">
+      <button className="tr-feature" onClick={() => onChoose("Solo Practice")}><span className="tr-feature-icon"><Keyboard size={22}/></span><span><b>Build Your Speed</b><small>Focused solo training</small></span><ChevronRight size={17}/></button>
+      <button className="tr-feature" onClick={() => onChoose("Online Race")}><span className="tr-feature-icon"><Users size={22}/></span><span><b>Challenge a Race</b><small>Turn typing into motion</small></span><ChevronRight size={17}/></button>
+      <button className="tr-feature" onClick={() => onChoose("Learning World")}><span className="tr-feature-icon"><TrendingUp size={22}/></span><span><b>Learn a New Skill</b><small>Explore the academy</small></span><ChevronRight size={17}/></button>
+    </section>
+    <section className="tr-daily">
+      <div className="tr-daily-mark"><Sparkles size={20}/></div>
+      <div><small>DAILY MOMENTUM</small><b>Small, consistent practice creates remarkable progress.</b></div>
+      <button onClick={() => onChoose("Motivation Hub")}>Get motivated <ChevronRight size={16}/></button>
+    </section>
   </>;
 }
 function ModeSelect({onBegin}) { return <section className="tr-mode-page"><div className="tr-kicker"><i/> CHOOSE YOUR EXPERIENCE</div><h1>Choose your <em>mode.</em></h1><p className="tr-mode-sub">Start with the learning path that fits your journey.</p><div className="tr-mode-grid"><article className="tr-mode-card beginner"><span className="tr-mode-icon"><Keyboard size={27}/></span><span className="tr-mode-status">AVAILABLE NOW</span><h2>Beginner</h2><p>Build your typing foundation, improve accuracy and unlock new skills step by step.</p><ul><li>Typing practice and skill building</li><li>Progressive challenges</li><li>Learning and arcade activities</li></ul><button className="tr-mode-cta" onClick={onBegin}>Start Beginner <ArrowRight size={17}/></button></article><article className="tr-mode-card pro"><span className="tr-mode-icon"><Crown size={27}/></span><span className="tr-mode-status soon">COMING SOON · PAID</span><h2>Pro</h2><p>Advanced training and premium challenges for serious skill development.</p><ul><li>Advanced skill paths</li><li>Professional challenges</li><li>Premium rewards and tools</li></ul><button className="tr-pro-cta" disabled>Coming Soon</button></article></div></section>; }

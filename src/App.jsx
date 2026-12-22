@@ -122,14 +122,7 @@ function Dashboard({onStart,onChoose}) {
       <div className="tr-hero-visual" aria-label="A professional learner using a keyboard">
         <div className="tr-orbit orbit-one"/>
         <div className="tr-orbit orbit-two"/>
-        <div className="tr-desk">
-          <div className="tr-monitor"><div className="tr-monitor-screen"><span>RISEUP</span><b>Practice</b><i/></div><div className="tr-monitor-neck"/><div className="tr-monitor-base"/></div>
-          <div className="tr-learner">
-            <div className="tr-head"><div className="tr-hair"/><div className="tr-face"/></div>
-            <div className="tr-shirt"/><div className="tr-arm arm-left"/><div className="tr-arm arm-right"/>
-          </div>
-          <div className="tr-keyboard">{["Q","W","E","R","T","Y","U","I","O","P","A","S","D","F","G","H","J","K","L","Z","X","C","V","B","N","M"].map(key => <span key={key}>{key}</span>)}</div>
-        </div>
+        <img className="tr-hero-character" src="/assets/typerush-teen-typing.png" alt="Young learner typing on a keyboard"/>
         <div className="tr-speed-chip"><span>GOAL</span><strong>60 <small>WPM</small></strong></div>
         <div className="tr-streak-chip"><Zap size={15}/><span><b>Daily goal</b><small>keep your rhythm</small></span></div>
       </div>

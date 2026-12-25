@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Keyboard, Menu, X, ChevronDown, ChevronRight, Users, TrendingUp, Zap, BookOpen, Swords, UserRound, Settings, Crown, Sparkles, Shield, ArrowRight, Volume2, VolumeX, Heart, Trophy } from "lucide-react";
+import { Keyboard, Menu, X, ChevronDown, ChevronRight, Users, TrendingUp, Zap, BookOpen, Swords, UserRound, Settings, Crown, Sparkles, Shield, ArrowRight, Volume2, VolumeX, Heart, Trophy, Crosshair } from "lucide-react";
 import { playSound } from "./lib/sounds";
 import TypingGame from "./components/TypingGame";
 import WordAttack from "./components/WordAttack";

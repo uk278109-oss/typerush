@@ -1,19 +1,20 @@
 import { useEffect, useRef, useState } from "react";
-import { Keyboard, Menu, X, ChevronDown, ChevronRight, Users, Trophy, TrendingUp, Zap, BookOpen, Crosshair, Swords, Target, UserRound, Settings, Crown, Sparkles, Shield, ArrowRight, Volume2, VolumeX, Heart } from "lucide-react";
+import { Keyboard, Menu, X, ChevronDown, ChevronRight, Users, TrendingUp, Zap, BookOpen, Swords, UserRound, Settings, Crown, Sparkles, Shield, ArrowRight, Volume2, VolumeX, Heart, Trophy } from "lucide-react";
 import { playSound } from "./lib/sounds";
 import TypingGame from "./components/TypingGame";
 import WordAttack from "./components/WordAttack";
-import ShootingRange from "./components/ShootingRange";
 import MasterLearningHub from "./components/MasterLearningHub";
 import Membership from "./components/Membership";
-import RaceGarage from "./components/RaceGarage";
 import MotivationHub from "./components/MotivationHub";
+import FightArena from "./components/FightArena";
+import BattleRoyale from "./components/BattleRoyale";
 import { supabase } from "./lib/supabase";
 
 const menuItems = [
-  ["Solo Practice", Keyboard], ["Online Race", Swords], ["Word Attack", Zap],
-  ["Level Challenge", Trophy], ["Shooting Range", Crosshair], ["Learning World", BookOpen],
-  ["My Profile", UserRound], ["Motivation Hub", Heart], ["Membership", Crown], ["Settings", Settings]
+  ["Solo Practice", Keyboard], ["Online Race", Users], ["Word Attack", Zap],
+  ["Fight Arena", Swords], ["Battle Royale", Crosshair], ["Level Challenge", Trophy],
+  ["Learning World", BookOpen], ["My Profile", UserRound], ["Motivation Hub", Heart],
+  ["Membership", Crown], ["Settings", Settings]
 ];
 
 export default function App() {
@@ -27,7 +28,7 @@ export default function App() {
   const [authUser, setAuthUser] = useState(null);
   const profileRef = useRef(null);
   const level = Math.floor(xp / 250) + 1;
-  const focusMode = ["Solo Practice", "Word Attack", "Shooting Range", "Level Challenge"].includes(active);
+  const focusMode = ["Solo Practice", "Word Attack", "Fight Arena", "Battle Royale", "Level Challenge"].includes(active);
 
   useEffect(() => {
     if (!supabase) return;
@@ -44,14 +45,10 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!window.history.state?.khKeyHit) {
-      window.history.replaceState({ khKeyHit: true, active: "Dashboard" }, "", window.location.href);
-    }
+    if (!window.history.state?.khKeyHit) window.history.replaceState({ khKeyHit: true, active: "Dashboard" }, "", window.location.href);
     const onPopState = event => {
       const next = event.state?.khKeyHit ? event.state.active : "Dashboard";
-      setActive(next || "Dashboard");
-      setProfileOpen(false);
-      setMobileOpen(false);
+      setActive(next || "Dashboard"); setProfileOpen(false); setMobileOpen(false);
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -95,8 +92,9 @@ export default function App() {
       {active === "Mode Select" && <ModeSelect onBegin={() => choose("Solo Practice")}/>}
       {active === "Solo Practice" && <TypingGame onResult={r => { saveBest(r.wpm); if (r.wpm >= 10 && r.accuracy >= 85) dailyXP("solo-practice", 10); }}/>}
       {active === "Online Race" && <RacePage/>}
-      {active === "Word Attack" && <><PageHeading eyebrow="ARCADE MODE" title="Word Attack" sub="Type the falling targets before they reach your base."/><WordAttack onAddXp={amount => awardXP(amount)}/></>}
-      {active === "Shooting Range" && <><PageHeading eyebrow="ARCADE TRAINING" title="Shooting Range" sub="Lock on, type and fire."/><ShootingRange onWin={() => dailyXP("shooting-range", 15)}/></>}
+      {active === "Word Attack" && <><PageHeading eyebrow="ARCADE MODE" title="Word Attack" sub="Typing combat practice. Clear targets and improve your keyboard control."/><WordAttack onAddXp={amount => awardXP(amount)}/></>}
+      {active === "Fight Arena" && <><PageHeading eyebrow="3D COMBAT GAME · PROTOTYPE" title="Fight Arena" sub="Choose moves, build combos and defeat the AI opponent."/><FightArena onWin={() => dailyXP("fight-arena",15)}/></>}
+      {active === "Battle Royale" && <><PageHeading eyebrow="SURVIVAL GAME · PROTOTYPE" title="Battle Royale" sub="Move, aim, manage health and survive the shrinking safe zone."/><BattleRoyale/></>}
       {active === "Learning World" && <><PageHeading eyebrow="SKILLS THAT LEVEL YOU UP" title="Learning World" sub="Build practical digital, office and career skills."/><MasterLearningHub onComplete={completeLesson}/></>}
       {active === "Leaderboard" && <SimplePage title="Leaderboard" text="Global rankings will appear when verified online multiplayer is connected."/>}
       {active === "Level Challenge" && <SimplePage title="Level Challenge" text="Beginner challenges are being prepared. Start with Solo Practice to build your typing skills."/>}
@@ -120,8 +118,7 @@ function Dashboard({onStart,onChoose}) {
         <div className="tr-hero-note"><Shield size={15}/> Your progress is saved automatically</div>
       </div>
       <div className="tr-hero-visual" aria-label="A professional learner using a keyboard">
-        <div className="tr-orbit orbit-one"/>
-        <div className="tr-orbit orbit-two"/>
+        <div className="tr-orbit orbit-one"/><div className="tr-orbit orbit-two"/>
         <img className="tr-hero-character" src="/assets/typerush-teen-typing.png" alt="Young learner typing on a keyboard"/>
         <div className="tr-speed-chip"><span>GOAL</span><strong>60 <small>WPM</small></strong></div>
         <div className="tr-streak-chip"><Zap size={15}/><span><b>Daily goal</b><small>keep your rhythm</small></span></div>
@@ -129,17 +126,13 @@ function Dashboard({onStart,onChoose}) {
     </section>
     <section className="tr-feature-cards">
       <button className="tr-feature" onClick={() => onChoose("Solo Practice")}><span className="tr-feature-icon"><Keyboard size={22}/></span><span><b>Build Your Speed</b><small>Focused solo training</small></span><ChevronRight size={17}/></button>
-      <button className="tr-feature" onClick={() => onChoose("Online Race")}><span className="tr-feature-icon"><Users size={22}/></span><span><b>Challenge a Race</b><small>Turn typing into motion</small></span><ChevronRight size={17}/></button>
+      <button className="tr-feature" onClick={() => onChoose("Fight Arena")}><span className="tr-feature-icon"><Swords size={22}/></span><span><b>Enter Fight Arena</b><small>Typing-controlled combat</small></span><ChevronRight size={17}/></button>
       <button className="tr-feature" onClick={() => onChoose("Learning World")}><span className="tr-feature-icon"><TrendingUp size={22}/></span><span><b>Learn a New Skill</b><small>Explore the academy</small></span><ChevronRight size={17}/></button>
     </section>
-    <section className="tr-daily">
-      <div className="tr-daily-mark"><Sparkles size={20}/></div>
-      <div><small>DAILY MOMENTUM</small><b>Small, consistent practice creates remarkable progress.</b></div>
-      <button onClick={() => onChoose("Motivation Hub")}>Get motivated <ChevronRight size={16}/></button>
-    </section>
+    <section className="tr-daily"><div className="tr-daily-mark"><Sparkles size={20}/></div><div><small>DAILY MOMENTUM</small><b>Small, consistent practice creates remarkable progress.</b></div><button onClick={() => onChoose("Motivation Hub")}>Get motivated <ChevronRight size={16}/></button></section>
   </>;
 }
 function ModeSelect({onBegin}) { return <section className="tr-mode-page"><div className="tr-kicker"><i/> CHOOSE YOUR EXPERIENCE</div><h1>Choose your <em>mode.</em></h1><p className="tr-mode-sub">Start with the learning path that fits your journey.</p><div className="tr-mode-grid"><article className="tr-mode-card beginner"><span className="tr-mode-icon"><Keyboard size={27}/></span><span className="tr-mode-status">AVAILABLE NOW</span><h2>Beginner</h2><p>Build your typing foundation, improve accuracy and unlock new skills step by step.</p><ul><li>Typing practice and skill building</li><li>Progressive challenges</li><li>Learning and arcade activities</li></ul><button className="tr-mode-cta" onClick={onBegin}>Start Beginner <ArrowRight size={17}/></button></article><article className="tr-mode-card pro"><span className="tr-mode-icon"><Crown size={27}/></span><span className="tr-mode-status soon">COMING SOON · PAID</span><h2>Pro</h2><p>Advanced training and premium challenges for serious skill development.</p><ul><li>Advanced skill paths</li><li>Professional challenges</li><li>Premium rewards and tools</li></ul><button className="tr-pro-cta" disabled>Coming Soon</button></article></div></section>; }
 function PageHeading({eyebrow,title,sub}) { return <section className="tr-page-heading"><div className="tr-kicker">{eyebrow}</div><h1>{title}</h1><p>{sub}</p></section>; }
 function SimplePage({title,text}) { return <section className="tr-simple"><div className="tr-kicker">RISEUP</div><h1>{title}</h1><p>{text}</p></section>; }
-function RacePage() { return <><PageHeading eyebrow="RACING ARENA" title="Type. Drive. Win." sub="Type driving commands to steer, accelerate and race through the mountain pass."/><RaceGarage/></>; }
+function RacePage() { return <><PageHeading eyebrow="ONLINE TYPING RACE" title="Race with your words." sub="Compete by typing accurately and quickly. Vehicle racing has been removed from RISEUP."/><section className="tr-simple"><h2>Online matchmaking not connected yet</h2><p>This page is reserved for live typing races. Real player rooms, invitations and synchronized race results still need backend implementation.</p></section></>; }
